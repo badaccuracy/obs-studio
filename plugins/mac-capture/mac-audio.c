@@ -290,6 +290,10 @@ static bool coreaudio_init_format(struct coreaudio_data *ca)
 	if (ca->available_channels > MAX_DEVICE_INPUT_CHANNELS) {
 		ca->available_channels = MAX_DEVICE_INPUT_CHANNELS;
 	}
+	if (ca->available_channels == 0) {
+		ca_warn(ca, "coreaudio_init_format", "Device has zero available audio channels");
+		return false;
+	}
 
 	ca->channel_names = coreaudio_get_channel_names(ca);
 
@@ -683,7 +687,8 @@ static bool coreaudio_init(struct coreaudio_data *ca)
 	if (!coreaudio_start(ca))
 		goto fail;
 
-	blog(LOG_INFO, "coreaudio: Device '%s' [%" PRIu32 " Hz] initialized", ca->device_name, ca->sample_rate);
+	blog(LOG_INFO, "coreaudio: Device '%s' [%" PRIu32 " Hz] initialized (source: %s)", ca->device_name,
+	     ca->sample_rate, obs_source_get_name(ca->source));
 	return ca->au_initialized;
 
 fail:
